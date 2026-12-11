@@ -1,0 +1,130 @@
+<%- include('../partials/header') %>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="eyebrow">Admin dashboard</p>
+      <h1>Welcome, <%= account.firstName %>!</h1>
+      <p class="hero-sub">Here's your team <em>at a glance.</em></p>
+    </div>
+    <a class="btn btn-primary" href="/admin/employees/new" data-test="add-employee">+ Add Employee</a>
+  </div>
+</header>
+
+<main class="page">
+  <% if (message) { %>
+    <p class="alert alert-success" data-test="flash-message"><%= message %></p>
+  <% } %>
+
+  <section class="stats">
+    <div class="stat-card stat-main">
+      <h2 data-test="total-employees">Total Employees: <%= total %></h2>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Departments</p>
+      <p class="stat-value" data-test="department-count"><%= departments.length %></p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Newest hire</p>
+      <p class="stat-value stat-text"><%= newest ? newest.name : '-' %></p>
+    </div>
+    <a class="stat-card stat-link" href="/admin/deleted" data-test="deleted-card">
+      <p class="stat-label">Recently deleted</p>
+      <p class="stat-value"><%= deletedCount %></p>
+    </a>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h3>Employees</h3>
+      <span class="muted"><span id="shown"><%= employees.length %></span> shown</span>
+    </div>
+
+    <%# Toolbar: search + department filter + sort. All run in the browser. %>
+    <div class="toolbar">
+      <input type="search" id="cardSearch" placeholder="Search name, email, role, city..." data-test="dashboard-search">
+      <select id="deptFilter" data-test="department-filter">
+        <option value="">All departments</option>
+        <% departments.forEach(function (d) { %><option value="<%= d %>"><%= d %></option><% }) %>
+      </select>
+      <select id="cardSort" data-test="dashboard-sort">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="name">Name A to Z</option>
+        <option value="name-desc">Name Z to A</option>
+        <option value="hire">Hire date (recent)</option>
+        <option value="department">Department</option>
+      </select>
+    </div>
+
+    <div class="card-grid" id="cards">
+      <% employees.forEach(function (emp) { %>
+        <article class="emp-card" data-test="employee-card" data-id="<%= emp.id %>"
+                 data-name="<%= emp.name %>" data-department="<%= emp.department %>" data-hire="<%= emp.hireDate %>">
+          <div class="emp-head">
+            <%- include('../partials/initials', { name: emp.name }) %>
+            <div>
+              <h4><%= emp.name %></h4>
+              <p class="muted"><%= emp.designation %></p>
+            </div>
+          </div>
+          <span class="pill"><%= emp.department %></span>
+          <dl class="emp-details">
+            <div><dt>Designation:</dt> <dd><%= emp.designation %></dd></div>
+            <div><dt>Email:</dt> <dd><%= emp.email %></dd></div>
+            <div><dt>Contact:</dt> <dd><%= emp.contact %></dd></div>
+            <div><dt>Department:</dt> <dd><%= emp.department %></dd></div>
+            <div><dt>Hire Date:</dt> <dd><%= emp.hireDate %></dd></div>
+            <div><dt>Location:</dt> <dd><%= emp.city %>, <%= emp.state %></dd></div>
+          </dl>
+          <div class="card-actions">
+            <a class="btn btn-secondary btn-sm" href="/admin/employees/<%= emp.id %>/edit" data-test="edit-employee">Edit</a>
+            <form method="POST" action="/admin/employees/<%= emp.id %>/delete"
+                  onsubmit="return confirm('Move <%= emp.name %> to Recently Deleted?');">
+              <button type="submit" class="btn btn-danger btn-sm" data-test="delete-employee">Delete</button>
+            </form>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+    <p class="empty" id="noMatch" hidden data-test="no-match">No employees match your search.</p>
+  </section>
+</main>
+
+<script>
+  var cards = Array.prototype.slice.call(document.querySelectorAll('[data-test="employee-card"]'));
+  var grid = document.getElementById('cards');
+
+  function applyFilters() {
+    var query = document.getElementById('cardSearch').value.toLowerCase();
+    var dept = document.getElementById('deptFilter').value;
+    var shown = 0;
+    cards.forEach(function (card) {
+      var match = card.textContent.toLowerCase().indexOf(query) !== -1 &&
+                  (!dept || card.dataset.department === dept);
+      card.style.display = match ? '' : 'none';
+      if (match) shown++;
+    });
+    document.getElementById('shown').textContent = shown;
+    document.getElementById('noMatch').hidden = shown !== 0;
+  }
+
+  function applySort() {
+    var mode = document.getElementById('cardSort').value;
+    var compare = {
+      newest: function (a, b) { return b.dataset.id - a.dataset.id; },
+      oldest: function (a, b) { return a.dataset.id - b.dataset.id; },
+      name: function (a, b) { return a.dataset.name.localeCompare(b.dataset.name); },
+      'name-desc': function (a, b) { return b.dataset.name.localeCompare(a.dataset.name); },
+      hire: function (a, b) { return b.dataset.hire.localeCompare(a.dataset.hire); },
+      department: function (a, b) {
+        return a.dataset.department.localeCompare(b.dataset.department) || a.dataset.name.localeCompare(b.dataset.name);
+      },
+    }[mode];
+    cards.sort(compare).forEach(function (card) { grid.appendChild(card); });
+  }
+
+  document.getElementById('cardSearch').addEventListener('input', applyFilters);
+  document.getElementById('deptFilter').addEventListener('change', applyFilters);
+  document.getElementById('cardSort').addEventListener('change', applySort);
+</script>
+<%- include('../partials/footer') %>

@@ -1,0 +1,9 @@
+node_modules/
+.env
+cypress/videos/
+cypress/screenshots/
+cypress/downloads/
+.DS_Store
+
+# Course brief PDF (Simplilearn material, keep it out of the public repo)
+*.pdf

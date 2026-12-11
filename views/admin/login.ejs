@@ -1,0 +1,11 @@
+<%- include('../partials/header') %>
+<%- include('../partials/auth-form', {
+  action: '/admin/login', formName: 'admin-login-form', heading: 'Admin Login', buttonText: 'Login',
+  intro: 'Sign in to manage employee records.',
+  eyebrow: 'Admin panel',
+  tagline: 'Run your whole team from <em>one place.</em>',
+  subline: 'Add new hires, keep details up to date and see your headcount at a glance.',
+  username: '',
+  footerLink: 'Need an admin account? <a href="/signup?type=admin" data-test="signup-admin-link">Create one</a><br>Not an admin? <a href="/login">User login</a>'
+}) %>
+<%- include('../partials/footer') %>

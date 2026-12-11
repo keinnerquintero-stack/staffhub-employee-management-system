@@ -1,0 +1,106 @@
+<%- include('partials/header') %>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="eyebrow">Team</p>
+      <h1>Employee Directory</h1>
+      <p class="hero-sub">Hi <%= account.firstName %>, here's everyone <em>in one place.</em></p>
+    </div>
+    <div class="search">
+      <input type="search" id="search" placeholder="Search by name, role, department..." data-test="search"
+             oninput="filterRows(this.value)">
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <section class="table-card">
+    <div class="table-wrap">
+      <table class="directory" data-test="employee-table">
+        <thead>
+          <tr>
+            <%# Click a header to sort. type tells the script how to compare the values. %>
+            <th><button type="button" class="sort-btn" data-col="0" data-type="number" data-test="sort-id">ID</button></th>
+            <th><button type="button" class="sort-btn" data-col="1" data-test="sort-name">Name</button></th>
+            <th><button type="button" class="sort-btn" data-col="2" data-test="sort-designation">Designation</button></th>
+            <th><button type="button" class="sort-btn" data-col="3" data-test="sort-email">Email</button></th>
+            <th><button type="button" class="sort-btn" data-col="4" data-test="sort-contact">Contact</button></th>
+            <th><button type="button" class="sort-btn" data-col="5" data-test="sort-department">Department</button></th>
+            <th><button type="button" class="sort-btn" data-col="6" data-test="sort-hireDate">Hire Date</button></th>
+            <th><button type="button" class="sort-btn" data-col="7" data-test="sort-location">Location</button></th>
+          </tr>
+        </thead>
+        <tbody id="rows">
+          <% employees.forEach(function (emp) { %>
+            <tr data-test="employee-row">
+              <td class="muted"><%= emp.id %></td>
+              <td data-sort="<%= emp.name %>">
+                <span class="name-cell">
+                  <%- include('partials/initials', { name: emp.name, size: 'avatar-sm' }) %>
+                  <strong><%= emp.name %></strong>
+                </span>
+              </td>
+              <td><%= emp.designation %></td>
+              <td><a href="mailto:<%= emp.email %>"><%= emp.email %></a></td>
+              <td><%= emp.contact %></td>
+              <td><span class="pill"><%= emp.department %></span></td>
+              <td><%= emp.hireDate %></td>
+              <td><%= emp.city %>, <%= emp.state %></td>
+            </tr>
+          <% }) %>
+          <% if (employees.length === 0) { %>
+            <tr><td colspan="8" class="empty">No employees yet.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-foot muted"><span id="count"><%= employees.length %></span> of <%= employees.length %> employees</p>
+  </section>
+</main>
+
+<script>
+  // ---- Search: hide rows that don't match (runs in the browser only) ----
+  function filterRows(text) {
+    var query = text.toLowerCase();
+    var shown = 0;
+    document.querySelectorAll('[data-test="employee-row"]').forEach(function (row) {
+      var match = row.textContent.toLowerCase().indexOf(query) !== -1;
+      row.style.display = match ? '' : 'none';
+      if (match) shown++;
+    });
+    document.getElementById('count').textContent = shown;
+  }
+
+  // ---- Sort: click a header; click again to reverse. Default is ID ascending ----
+  var sortState = { col: 0, dir: 'asc' };
+
+  function sortBy(col, type) {
+    sortState.dir = (sortState.col === col && sortState.dir === 'asc') ? 'desc' : 'asc';
+    sortState.col = col;
+    var tbody = document.getElementById('rows');
+    var rows = Array.prototype.slice.call(tbody.querySelectorAll('[data-test="employee-row"]'));
+    rows.sort(function (a, b) {
+      // data-sort holds the plain value when a cell has extra content (like the avatar)
+      var x = (a.cells[col].dataset.sort || a.cells[col].textContent).trim();
+      var y = (b.cells[col].dataset.sort || b.cells[col].textContent).trim();
+      var result = type === 'number' ? Number(x) - Number(y) : x.localeCompare(y, undefined, { sensitivity: 'base' });
+      return sortState.dir === 'asc' ? result : -result;
+    });
+    rows.forEach(function (row) { tbody.appendChild(row); }); // re-append in the new order
+    showArrows();
+  }
+
+  function showArrows() {
+    document.querySelectorAll('.sort-btn').forEach(function (btn) {
+      var active = Number(btn.dataset.col) === sortState.col;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('data-dir', active ? sortState.dir : '');
+    });
+  }
+
+  document.querySelectorAll('.sort-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () { sortBy(Number(btn.dataset.col), btn.dataset.type); });
+  });
+  showArrows();
+</script>
+<%- include('partials/footer') %>

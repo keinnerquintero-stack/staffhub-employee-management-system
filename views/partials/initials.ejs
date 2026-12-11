@@ -1,0 +1,2 @@
+<%# Prints a round avatar with the first letters of a name, e.g. "Olivia Smith" -> OS %>
+<span class="avatar <%= typeof size !== 'undefined' ? size : '' %>"><%= name.split(' ').map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase() %></span>

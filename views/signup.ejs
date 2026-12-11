@@ -1,0 +1,71 @@
+<%- include('partials/header') %>
+<main class="auth-layout">
+  <%- include('partials/auth-side', {
+    eyebrow: form.role === 'admin' ? 'Admin panel' : 'Employee portal',
+    tagline: 'Join StaffHub <em>in seconds.</em>',
+    subline: 'Regular accounts can browse the Employee Directory. Admin accounts can also add, edit, delete and restore employees.'
+  }) %>
+
+  <section class="auth-main">
+    <form class="auth-card auth-card-wide" method="POST" action="/signup" data-test="signup-form"
+          oninput="checkPasswords()">
+      <h2>Sign Up</h2>
+      <p class="muted auth-intro">Create your account. Passwords are hashed before they are saved.</p>
+
+      <% if (error) { %>
+        <p class="alert alert-error" data-test="error-message"><%= error %></p>
+      <% } %>
+
+      <label>Account type</label>
+      <div class="segmented" role="radiogroup">
+        <label class="segment">
+          <input type="radio" name="role" value="user" <%= form.role !== 'admin' ? 'checked' : '' %> data-test="role-user">
+          <span><strong>Regular user</strong><small>View the directory</small></span>
+        </label>
+        <label class="segment">
+          <input type="radio" name="role" value="admin" <%= form.role === 'admin' ? 'checked' : '' %> data-test="role-admin">
+          <span><strong>Admin</strong><small>Manage employees</small></span>
+        </label>
+      </div>
+
+      <div class="field-row">
+        <div>
+          <label for="firstName">First name</label>
+          <input id="firstName" name="firstName" value="<%= form.firstName %>" autocomplete="given-name" required data-test="firstName">
+        </div>
+        <div>
+          <label for="lastName">Last name</label>
+          <input id="lastName" name="lastName" value="<%= form.lastName %>" autocomplete="family-name" required data-test="lastName">
+        </div>
+      </div>
+
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" value="<%= form.username %>" autocomplete="username" required data-test="username">
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" minlength="6" autocomplete="new-password" required data-test="password">
+
+      <label for="confirmPassword">Confirm password</label>
+      <input type="password" id="confirmPassword" name="confirmPassword" minlength="6" autocomplete="new-password" required data-test="confirmPassword">
+      <p class="field-hint" id="matchHint" data-test="match-hint"></p>
+
+      <button type="submit" class="btn btn-primary btn-block" data-test="submit">Create Account</button>
+      <p class="switch-link">Already have an account? <a href="/login">User login</a> &middot; <a href="/admin/login">Admin login</a></p>
+    </form>
+  </section>
+</main>
+
+<script>
+  // Live check that both passwords match (the server checks again on submit)
+  function checkPasswords() {
+    var pass = document.getElementById('password');
+    var confirm = document.getElementById('confirmPassword');
+    var hint = document.getElementById('matchHint');
+    if (!confirm.value) { hint.textContent = ''; hint.className = 'field-hint'; confirm.setCustomValidity(''); return; }
+    var same = pass.value === confirm.value;
+    hint.textContent = same ? 'Passwords match' : 'Passwords do not match';
+    hint.className = 'field-hint ' + (same ? 'ok' : 'bad');
+    confirm.setCustomValidity(same ? '' : 'Passwords do not match');
+  }
+</script>
+<%- include('partials/footer') %>

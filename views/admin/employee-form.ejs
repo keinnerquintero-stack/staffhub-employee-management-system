@@ -1,0 +1,193 @@
+<%- include('../partials/header') %>
+<%
+  // Which department option starts selected: the employee's, "+ Add new", or none
+  var isNewDept = newDepartment !== '' || (employee.department && departments.indexOf(employee.department) === -1);
+  var newDeptValue = newDepartment || (isNewDept ? employee.department : '');
+%>
+<header class="hero hero-compact">
+  <div class="hero-inner">
+    <div>
+      <p class="eyebrow"><a href="/admin/dashboard">&larr; Back to dashboard</a></p>
+      <h1><%= title %></h1>
+      <p class="hero-sub">All fields are <em>required.</em></p>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <section class="form-card">
+    <% if (errors.length > 0) { %>
+      <ul class="alert alert-error" data-test="form-errors">
+        <% errors.forEach(function (err) { %><li><%= err %></li><% }) %>
+      </ul>
+    <% } %>
+
+    <form method="POST" action="<%= action %>" class="employee-form" data-test="employee-form" autocomplete="off">
+      <div class="field field-full">
+        <label for="name">Full Name</label>
+        <input id="name" name="name" value="<%= employee.name || '' %>" placeholder="Jordan Rivera" required data-test="name">
+      </div>
+      <div class="field">
+        <label for="designation">Designation</label>
+        <input id="designation" name="designation" value="<%= employee.designation || '' %>" placeholder="Software Engineer" required data-test="designation">
+      </div>
+
+      <div class="field">
+        <label for="department">Department</label>
+        <select id="department" name="department" required data-test="department" onchange="toggleNewDept()">
+          <option value="" disabled <%= !employee.department && !isNewDept ? 'selected' : '' %>>Choose a department</option>
+          <% departments.forEach(function (d) { %>
+            <option value="<%= d %>" <%= !isNewDept && employee.department === d ? 'selected' : '' %>><%= d %></option>
+          <% }) %>
+          <option value="__new__" <%= isNewDept ? 'selected' : '' %>>+ Add new department...</option>
+        </select>
+        <input id="newDepartment" name="newDepartment" value="<%= newDeptValue %>" placeholder="New department name"
+               class="new-dept" data-test="newDepartment" <%= isNewDept ? '' : 'hidden' %>>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" value="<%= employee.email || '' %>" placeholder="name@company.com" required data-test="email">
+      </div>
+      <div class="field">
+        <label for="contact">Contact</label>
+        <input id="contact" name="contact" value="<%= employee.contact || '' %>" placeholder="+1 (407)-111-1111" inputmode="tel" autocomplete="tel" required data-test="contact">
+        <small class="field-hint">US numbers only. Just type the 10 digits.</small>
+      </div>
+      <div class="field">
+        <label for="hireDate">Hire Date</label>
+        <input id="hireDate" type="date" name="hireDate" value="<%= employee.hireDate || '' %>" required data-test="hireDate">
+      </div>
+      <div class="field"></div>
+
+      <div class="field autocomplete">
+        <label for="city">City</label>
+        <input id="city" name="city" value="<%= employee.city || '' %>" placeholder="Start typing a US city" required data-test="city"
+               role="combobox" aria-autocomplete="list" aria-controls="citySuggestions">
+        <ul id="citySuggestions" class="suggestions" role="listbox" data-test="city-suggestions" hidden></ul>
+      </div>
+      <div class="field">
+        <label for="state">State</label>
+        <select id="state" name="state" required data-test="state">
+          <option value="" disabled <%= !employee.state ? 'selected' : '' %>>Choose a state</option>
+          <% Object.keys(states).forEach(function (code) { %>
+            <option value="<%= code %>" <%= employee.state === code ? 'selected' : '' %>><%= states[code] %> (<%= code %>)</option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="form-actions field-full">
+        <a href="/admin/dashboard" class="btn btn-ghost">Cancel</a>
+        <button type="submit" class="btn btn-primary" data-test="save-employee"><%= typeof submitText !== 'undefined' ? submitText : 'Save Employee' %></button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<script>
+  // ---- Contact: format US phone numbers as you type, like +1 (407)-111-1111 ----
+  function formatPhone(value) {
+    var v = value.trim();
+    if (v.indexOf('+1') === 0) v = v.slice(2);           // the +1 we added before
+    var d = v.replace(/\D/g, '');
+    if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1); // pasted 1-407-...
+    d = d.slice(0, 10);
+    if (!d) return '';
+    var out = '+1 (' + d.slice(0, 3);
+    if (d.length > 3) out += ')-' + d.slice(3, 6);
+    if (d.length > 6) out += '-' + d.slice(6);
+    return out;
+  }
+  var contactInput = document.getElementById('contact');
+  contactInput.addEventListener('input', function () {
+    contactInput.value = formatPhone(contactInput.value);
+  });
+  if (contactInput.value) contactInput.value = formatPhone(contactInput.value);
+
+  // ---- Department: show the text box only when "+ Add new department" is chosen ----
+  function toggleNewDept() {
+    var isNew = document.getElementById('department').value === '__new__';
+    var box = document.getElementById('newDepartment');
+    box.hidden = !isNew;
+    box.required = isNew;
+    if (isNew) box.focus();
+  }
+  toggleNewDept();
+
+  // ---- City suggestions while typing ----
+  // public/data/us-cities.json looks like { "CA": ["Anaheim", ...], "TX": [...] }
+  var cityInput = document.getElementById('city');
+  var stateSelect = document.getElementById('state');
+  var list = document.getElementById('citySuggestions');
+  var cities = null;   // loaded the first time you type
+  var active = -1;     // highlighted suggestion (arrow keys)
+
+  function loadCities() {
+    if (cities) return Promise.resolve(cities);
+    return fetch('/data/us-cities.json').then(function (r) { return r.json(); }).then(function (data) {
+      cities = data;
+      return data;
+    });
+  }
+
+  // Large US cities are listed first, so "Mia" suggests Miami, FL before smaller towns named Miami
+  var BIG_CITIES = 'New York|NY,Los Angeles|CA,Chicago|IL,Houston|TX,Phoenix|AZ,Philadelphia|PA,San Antonio|TX,San Diego|CA,Dallas|TX,Jacksonville|FL,Austin|TX,Fort Worth|TX,San Jose|CA,Columbus|OH,Charlotte|NC,Indianapolis|IN,San Francisco|CA,Seattle|WA,Denver|CO,Oklahoma City|OK,Nashville|TN,Washington|DC,El Paso|TX,Las Vegas|NV,Boston|MA,Detroit|MI,Portland|OR,Louisville|KY,Memphis|TN,Baltimore|MD,Milwaukee|WI,Albuquerque|NM,Tucson|AZ,Fresno|CA,Sacramento|CA,Mesa|AZ,Atlanta|GA,Kansas City|MO,Colorado Springs|CO,Omaha|NE,Raleigh|NC,Miami|FL,Virginia Beach|VA,Long Beach|CA,Oakland|CA,Minneapolis|MN,Tulsa|OK,Bakersfield|CA,Tampa|FL,Arlington|TX,Wichita|KS,Aurora|CO,New Orleans|LA,Cleveland|OH,Honolulu|HI,Anaheim|CA,Orlando|FL,Lexington|KY,Henderson|NV,Pittsburgh|PA,St. Louis|MO,Cincinnati|OH,Saint Paul|MN,Buffalo|NY,Newark|NJ,Salt Lake City|UT,Boise|ID,Richmond|VA,Birmingham|AL,Spokane|WA,Des Moines|IA,Providence|RI,Hartford|CT,Little Rock|AR,Charleston|SC,Anchorage|AK,Portland|ME,Burlington|VT,Manchester|NH,Wilmington|DE,Fargo|ND,Sioux Falls|SD,Billings|MT,Cheyenne|WY,Jackson|MS'.split(',');
+
+  function findMatches(text) {
+    var q = text.trim().toLowerCase();
+    if (q.length < 2) return [];
+    var state = stateSelect.value;
+    var codes = state ? [state] : Object.keys(cities); // only the chosen state, if any
+    var starts = [], contains = [];
+    codes.forEach(function (code) {
+      cities[code].forEach(function (name) {
+        var n = name.toLowerCase();
+        if (n.indexOf(q) === 0) starts.push({ city: name, state: code });
+        else if (n.indexOf(q) > 0) contains.push({ city: name, state: code });
+      });
+    });
+    var isBig = function (m) { return BIG_CITIES.indexOf(m.city + '|' + m.state) !== -1; };
+    var bigFirst = function (list) { return list.filter(isBig).concat(list.filter(function (m) { return !isBig(m); })); };
+    return bigFirst(starts).concat(contains).slice(0, 8);
+  }
+
+  function render(matches) {
+    list.innerHTML = '';
+    active = -1;
+    matches.forEach(function (m) {
+      var li = document.createElement('li');
+      li.setAttribute('role', 'option');
+      li.dataset.city = m.city;
+      li.dataset.state = m.state;
+      li.innerHTML = '<span></span><small></small>';
+      li.firstChild.textContent = m.city;
+      li.lastChild.textContent = m.state;
+      li.addEventListener('mousedown', function (e) { e.preventDefault(); choose(li); });
+      list.appendChild(li);
+    });
+    list.hidden = matches.length === 0;
+  }
+
+  function choose(li) {
+    cityInput.value = li.dataset.city;
+    stateSelect.value = li.dataset.state; // picking a city also fills the state
+    list.hidden = true;
+  }
+
+  cityInput.addEventListener('input', function () {
+    loadCities().then(function () { render(findMatches(cityInput.value)); });
+  });
+  cityInput.addEventListener('keydown', function (e) {
+    var items = list.querySelectorAll('li');
+    if (list.hidden || items.length === 0) return;
+    if (e.key === 'ArrowDown') { active = (active + 1) % items.length; }
+    else if (e.key === 'ArrowUp') { active = (active - 1 + items.length) % items.length; }
+    else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); choose(items[active]); return; }
+    else if (e.key === 'Escape') { list.hidden = true; return; }
+    else return;
+    e.preventDefault();
+    items.forEach(function (li, i) { li.classList.toggle('active', i === active); });
+  });
+  cityInput.addEventListener('blur', function () { list.hidden = true; });
+</script>
+<%- include('../partials/footer') %>

@@ -1,0 +1,10 @@
+<%- include('partials/header') %>
+<%- include('partials/auth-form', {
+  action: '/login', formName: 'login-form', heading: 'User Login', buttonText: 'Login',
+  intro: 'Welcome back. Sign in to see your colleagues.',
+  eyebrow: 'Employee portal',
+  tagline: 'Find anyone on your team, <em>fast.</em>',
+  subline: 'Names, roles, departments and contact details, all in one directory.',
+  footerLink: 'New here? <a href="/signup" data-test="signup-link">Create an account</a> &middot; <a href="/admin/login">Admin login</a>'
+}) %>
+<%- include('partials/footer') %>

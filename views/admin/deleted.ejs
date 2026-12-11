@@ -1,0 +1,64 @@
+<%- include('../partials/header') %>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="eyebrow"><a href="/admin/dashboard">&larr; Back to dashboard</a></p>
+      <h1>Recently Deleted</h1>
+      <p class="hero-sub">Restore people as they were, or <em>edit before restoring.</em></p>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <% if (message) { %>
+    <p class="alert alert-success" data-test="flash-message"><%= message %></p>
+  <% } %>
+
+  <% if (deleted.length === 0) { %>
+    <div class="message-card empty-state" data-test="deleted-empty">
+      <h2>Nothing here</h2>
+      <p class="muted">Employees you delete from the dashboard show up here, so you can bring them back.</p>
+      <a class="btn btn-primary" href="/admin/dashboard">Go to dashboard</a>
+    </div>
+  <% } else { %>
+    <section class="table-card">
+      <div class="table-wrap">
+        <table class="directory" data-test="deleted-table">
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Designation</th><th>Department</th><th>Location</th><th>Deleted on</th><th class="right">Actions</th></tr>
+          </thead>
+          <tbody>
+            <% deleted.forEach(function (emp) { %>
+              <tr data-test="deleted-row" data-id="<%= emp.id %>">
+                <td class="muted"><%= emp.id %></td>
+                <td>
+                  <span class="name-cell">
+                    <%- include('../partials/initials', { name: emp.name, size: 'avatar-sm' }) %>
+                    <strong><%= emp.name %></strong>
+                  </span>
+                </td>
+                <td><%= emp.designation %></td>
+                <td><span class="pill"><%= emp.department %></span></td>
+                <td><%= emp.city %>, <%= emp.state %></td>
+                <td><%= emp.deletedAt ? new Date(emp.deletedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '-' %></td>
+                <td class="right">
+                  <div class="row-actions">
+                    <form method="POST" action="/admin/deleted/<%= emp.id %>/restore">
+                      <button type="submit" class="btn btn-primary btn-sm" data-test="restore-employee">Restore</button>
+                    </form>
+                    <a class="btn btn-secondary btn-sm" href="/admin/deleted/<%= emp.id %>/edit" data-test="edit-restore-employee">Edit &amp; restore</a>
+                    <form method="POST" action="/admin/deleted/<%= emp.id %>/purge"
+                          onsubmit="return confirm('Permanently delete <%= emp.name %>? This cannot be undone.');">
+                      <button type="submit" class="btn btn-danger btn-sm" data-test="purge-employee">Delete forever</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+</main>
+<%- include('../partials/footer') %>

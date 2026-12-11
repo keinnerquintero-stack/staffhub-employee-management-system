@@ -1,0 +1,222 @@
+[
+  {
+    "id": 1,
+    "name": "Olivia Smith",
+    "designation": "Software Engineer",
+    "email": "olivia.smith@company.com",
+    "contact": "+1 (415)-555-0120",
+    "department": "Engineering",
+    "hireDate": "2023-06-09",
+    "city": "San Francisco",
+    "state": "CA"
+  },
+  {
+    "id": 2,
+    "name": "Liam Johnson",
+    "designation": "Team Lead",
+    "email": "liam.johnson@company.com",
+    "contact": "+1 (646)-555-0123",
+    "department": "Product",
+    "hireDate": "2023-07-22",
+    "city": "New York",
+    "state": "NY"
+  },
+  {
+    "id": 3,
+    "name": "Noah Williams",
+    "designation": "QA Engineer",
+    "email": "noah.williams@company.com",
+    "contact": "+1 (305)-555-0126",
+    "department": "HR",
+    "hireDate": "2023-06-21",
+    "city": "Miami",
+    "state": "FL"
+  },
+  {
+    "id": 4,
+    "name": "Emma Brown",
+    "designation": "HR Manager",
+    "email": "emma.brown@company.com",
+    "contact": "+1 (972)-555-0129",
+    "department": "DevOps",
+    "hireDate": "2023-04-04",
+    "city": "Dallas",
+    "state": "TX"
+  },
+  {
+    "id": 5,
+    "name": "Ava Jones",
+    "designation": "Team Lead",
+    "email": "ava.jones@company.com",
+    "contact": "+1 (480)-555-0132",
+    "department": "Product",
+    "hireDate": "2023-10-27",
+    "city": "Phoenix",
+    "state": "AZ"
+  },
+  {
+    "id": 6,
+    "name": "Sophia Garcia",
+    "designation": "QA Engineer",
+    "email": "sophia.garcia@company.com",
+    "contact": "+1 (202)-555-0135",
+    "department": "HR",
+    "hireDate": "2023-04-20",
+    "city": "Washington",
+    "state": "DC"
+  },
+  {
+    "id": 7,
+    "name": "Isabella Martinez",
+    "designation": "Software Engineer",
+    "email": "isabella.martinez@company.com",
+    "contact": "+1 (312)-555-0138",
+    "department": "Engineering",
+    "hireDate": "2023-07-16",
+    "city": "Chicago",
+    "state": "IL"
+  },
+  {
+    "id": 8,
+    "name": "Mia Davis",
+    "designation": "DevOps Engineer",
+    "email": "mia.davis@company.com",
+    "contact": "+1 (617)-555-0141",
+    "department": "Product",
+    "hireDate": "2023-09-02",
+    "city": "Boston",
+    "state": "MA"
+  },
+  {
+    "id": 9,
+    "name": "Amelia Wilson",
+    "designation": "HR Manager",
+    "email": "amelia.wilson@company.com",
+    "contact": "+1 (832)-555-0144",
+    "department": "HR",
+    "hireDate": "2023-01-01",
+    "city": "Houston",
+    "state": "TX"
+  },
+  {
+    "id": 10,
+    "name": "Elijah Anderson",
+    "designation": "Software Engineer",
+    "email": "elijah.anderson@company.com",
+    "contact": "+1 (213)-555-0147",
+    "department": "HR",
+    "hireDate": "2023-10-03",
+    "city": "Los Angeles",
+    "state": "CA"
+  },
+  {
+    "id": 11,
+    "name": "James Thomas",
+    "designation": "Team Lead",
+    "email": "james.thomas@company.com",
+    "contact": "+1 (210)-555-0150",
+    "department": "HR",
+    "hireDate": "2023-02-15",
+    "city": "San Antonio",
+    "state": "TX"
+  },
+  {
+    "id": 12,
+    "name": "Charlotte Taylor",
+    "designation": "Product Manager",
+    "email": "charlotte.taylor@company.com",
+    "contact": "+1 (206)-555-0153",
+    "department": "Product",
+    "hireDate": "2023-03-11",
+    "city": "Seattle",
+    "state": "WA"
+  },
+  {
+    "id": 13,
+    "name": "Benjamin Moore",
+    "designation": "Software Engineer",
+    "email": "benjamin.moore@company.com",
+    "contact": "+1 (303)-555-0156",
+    "department": "Engineering",
+    "hireDate": "2023-05-19",
+    "city": "Denver",
+    "state": "CO"
+  },
+  {
+    "id": 14,
+    "name": "Harper Jackson",
+    "designation": "QA Engineer",
+    "email": "harper.jackson@company.com",
+    "contact": "+1 (404)-555-0159",
+    "department": "Quality Assurance",
+    "hireDate": "2023-08-08",
+    "city": "Atlanta",
+    "state": "GA"
+  },
+  {
+    "id": 15,
+    "name": "Lucas Martin",
+    "designation": "DevOps Engineer",
+    "email": "lucas.martin@company.com",
+    "contact": "+1 (512)-555-0162",
+    "department": "DevOps",
+    "hireDate": "2023-11-14",
+    "city": "Austin",
+    "state": "TX"
+  },
+  {
+    "id": 16,
+    "name": "Evelyn White",
+    "designation": "Product Manager",
+    "email": "evelyn.white@company.com",
+    "contact": "+1 (503)-555-0165",
+    "department": "Product",
+    "hireDate": "2023-12-01",
+    "city": "Portland",
+    "state": "OR"
+  },
+  {
+    "id": 17,
+    "name": "Henry Clark",
+    "designation": "QA Engineer",
+    "email": "henry.clark@company.com",
+    "contact": "+1 (214)-555-0168",
+    "department": "DevOps",
+    "hireDate": "2023-05-08",
+    "city": "Dallas",
+    "state": "TX"
+  },
+  {
+    "id": 18,
+    "name": "Alexander Lewis",
+    "designation": "DevOps Engineer",
+    "email": "alexander.lewis@company.com",
+    "contact": "+1 (718)-555-0171",
+    "department": "Product",
+    "hireDate": "2023-04-16",
+    "city": "New York",
+    "state": "NY"
+  },
+  {
+    "id": 19,
+    "name": "Grace Lee",
+    "designation": "Team Lead",
+    "email": "grace.lee@company.com",
+    "contact": "+1 (415)-555-0174",
+    "department": "Quality Assurance",
+    "hireDate": "2023-01-09",
+    "city": "San Francisco",
+    "state": "CA"
+  },
+  {
+    "id": 20,
+    "name": "Victoria Walker",
+    "designation": "DevOps Engineer",
+    "email": "victoria.walker@company.com",
+    "contact": "+1 (407)-555-0177",
+    "department": "DevOps",
+    "hireDate": "2023-04-06",
+    "city": "Orlando",
+    "state": "FL"
+  }
+]

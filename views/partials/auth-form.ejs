@@ -1,0 +1,42 @@
+<%# Shared split-screen login layout used by Admin Login and User Login %>
+<main class="auth-layout">
+  <%- include('auth-side', { eyebrow: eyebrow, tagline: tagline, subline: subline }) %>
+
+  <section class="auth-main">
+    <form class="auth-card" method="POST" action="<%= action %>" data-test="<%= formName %>">
+      <h2><%= heading %></h2>
+      <p class="muted auth-intro"><%= intro %></p>
+
+      <% if (typeof message !== 'undefined' && message) { %>
+        <p class="alert alert-success" data-test="success-message"><%= message %></p>
+      <% } %>
+      <% if (error) { %>
+        <p class="alert alert-error" data-test="error-message"><%= error %></p>
+      <% } %>
+
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" autocomplete="username"
+             value="<%= typeof username !== 'undefined' ? username : '' %>" required data-test="username">
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required data-test="password">
+
+      <button type="submit" class="btn btn-primary btn-block" data-test="submit"><%= buttonText %></button>
+
+      <% if (typeof demo !== 'undefined' && demo) { %>
+        <%# Demo helper: fills the form with the demo account so testers don't need the README %>
+        <button type="button" class="btn btn-demo btn-block" data-test="fill-demo"
+                data-username="<%= demo.username %>" data-password="<%= demo.password %>"
+                onclick="document.getElementById('username').value = this.dataset.username;
+                         document.getElementById('password').value = this.dataset.password;">
+          Use demo credentials
+        </button>
+        <p class="demo-hint">Demo account: <code><%= demo.username %></code> / <code><%= demo.password %></code></p>
+      <% } %>
+
+      <% if (typeof footerLink !== 'undefined') { %>
+        <p class="switch-link"><%- footerLink %></p>
+      <% } %>
+    </form>
+  </section>
+</main>
